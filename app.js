@@ -10,7 +10,16 @@ const hd=$(".hd"),on=()=>hd.classList.toggle("on",scrollY>40);on();addEventListe
 const menu=$("dialog.menu");$(".mb").onclick=()=>menu.showModal();$(".menu .x").onclick=()=>menu.close();$$(".menu a").forEach(a=>a.addEventListener("click",()=>menu.close()));
 document.addEventListener("click",e=>$$(".nav details[open]").forEach(d=>d.contains(e.target)||(d.open=false)));
 /* hero video */
-const v=$(".hero video");if(v){if(matchMedia("(prefers-reduced-motion:reduce)").matches)v.remove();else{v.src=innerWidth<820?"video/hero-m.mp4":"video/hero.mp4";v.play().catch(()=>{})}}
+const v=$(".hero video");if(v){const bt=$(".vt"),still=$(".hero .bg"),pic=still.closest("picture");let alt=false,off=false;v.muted=true;
+const ui=()=>{const on=alt||!v.paused;bt.classList.toggle("p",!on);bt.setAttribute("aria-label",on?"Pause background video":"Play background video")};
+/* iPhone Low Power Mode refuses autoplay: show an animated image instead */
+const moving=()=>{if(alt||off)return;alt=true;v.style.display="none";const s=$("source",pic);if(s)s.srcset="video/hero-m.webp";still.src="video/hero-m.webp";ui()};
+const go=()=>{const p=v.play();if(p)p.then(ui).catch(e=>{if(e.name==="NotAllowedError")moving()})};
+const stop=()=>{off=true;v.pause();if(alt){alt=false;const s=$("source",pic);if(s)s.srcset="img/hero-m.jpg";still.src="img/hero.jpg"}ui()};
+v.addEventListener("play",ui);v.addEventListener("pause",ui);
+bt.onclick=()=>{if(alt||!v.paused)stop();else{off=false;v.style.display="";go()}};
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)stop();else go();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!off&&!alt)go()})}
 /* next class */
 const nx=$("[data-next]");if(nx){const c=upcoming(c=>!c.x||c.x.startsWith("Ages"))[0];if(c){const same=upcoming(x=>(!x.x||x.x.startsWith("Ages"))&&x.d===c.d&&x.t===c.t).map(x=>x.n);$("b",nx).textContent=same.slice(0,3).join(", ");$("span",nx).textContent=when(c)}}
 /* schedule */
